@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Estoque - SENAI</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+<header>
+    <h1>Sistema de Controle de Estoque</h1>
+    <p>Turma de Desenvolvimento de Sistemas - SENAI</p>
+</header>
+
+<main class="container">
+    <!-- Formulário de Cadastro -->
+    <section class="card">
+        <h2>Cadastrar Novo Produto</h2>
+        <form th:action="@{/salvar}" th:object="${novoProduto}" method="post" class="form-grid">
+            <div>
+                <label for="nome">Nome do Produto:</label>
+                <input type="text" id="nome" th:field="*{nome}" placeholder="Ex: Teclado Mecânico" required>
+            </div>
+            <div>
+                <label for="categoria">Categoria:</label>
+                <input type="text" id="categoria" th:field="*{categoria}" placeholder="Ex: Periférico">
+            </div>
+            <div>
+                <label for="preco">Preço Unitário (R$):</label>
+                <input type="number" step="0.01" min="0" id="preco" th:field="*{preco}" required>
+            </div>
+            <div>
+                <label for="quantidade">Qtd. Inicial:</label>
+                <input type="number" min="0" id="quantidade" th:field="*{quantidade}" required>
+            </div>
+            <div class="btn-area">
+                <button type="submit" class="btn btn-primary">Salvar Produto</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- Tabela de Listagem -->
+    <section class="card">
+        <h2>Produtos em Estoque</h2>
+        <form th:action="@{/}" method="get" class="busca-form">
+            <input type="text" name="busca" th:value="${busca}" placeholder="Buscar produto pelo nome...">
+            <button type="submit" class="btn btn-primary">Buscar</button>
+            <a th:href="@{/}" class="btn btn-clear" th:if="${busca != null and !busca.isBlank()}">Limpar</a>
+        </form>
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Produto</th>
+                <th>Categoria</th>
+                <th>Preço Unit.</th>
+                <th>Estoque</th>
+                <th>Valor Total</th>
+                <th>Ações</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="prod : ${produtos}" th:classappend="${prod.quantidade lt 5} ? 'estoque-baixo'">
+                <td th:text="${prod.id}">1</td>
+                <td th:text="${prod.nome}">Mouse Gamer</td>
+                <td th:text="${prod.categoria != null and !#strings.isEmpty(prod.categoria)} ? ${prod.categoria} : '-'">Periféricos</td>
+                <td th:text="'R$ ' + ${#numbers.formatDecimal(prod.preco, 1, 2)}">R$ 150,00</td>
+                <td th:text="${prod.quantidade} + ' un.'">10 un.</td>
+                <td th:text="'R$ ' + ${#numbers.formatDecimal(prod.calcularValorEstoque(), 1, 2)}">R$ 1500,00</td>
+                <td class="acoes">
+                    <a th:href="@{/adicionar/{id}(id=${prod.id})}" class="btn btn-add" title="Adicionar +1">+1</a>
+                    <a th:href="@{/remover/{id}(id=${prod.id})}" class="btn btn-sub" title="Remover -1">-1</a>
+                    <a th:href="@{/excluir/{id}(id=${prod.id})}" class="btn btn-del" onclick="return confirm('Excluir este produto?')">Excluir</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(produtos)}">
+                <td colspan="7" class="vazio">Nenhum produto cadastrado no banco de dados.</td>
+            </tr>
+            </tbody>
+            <tfoot>
+            <tr>
+                <td colspan="5" class="total-label">Valor total do estoque:</td>
+                <td colspan="2" class="total-valor" th:text="'R$ ' + ${#numbers.formatDecimal(totalGeral, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+            </tr>
+            </tfoot>
+        </table>
+    </section>
+</main>
+</body>
+</html>
+
